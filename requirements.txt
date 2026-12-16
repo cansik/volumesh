@@ -1,7 +1,7 @@
 wheel
 open3d~=0.19
 tqdm
-opencv-python
+Pillow>=9.1
 pygltflib~=1.16.5
 
 # extra draco

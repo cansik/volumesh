@@ -1,9 +1,9 @@
 import os
 from typing import Optional
 
-import cv2
 import numpy as np
 import pygltflib as pygltflib
+from PIL import Image
 from tqdm import tqdm
 import open3d as o3d
 
@@ -26,7 +26,7 @@ def create_volumesh(meshes: [o3d.geometry.TriangleMesh],
     sequence = GLTFMeshSequence(animate=animate, frame_rate=frame_rate)
 
     if names is None:
-        names = [str(i) for i in range(meshes)]
+        names = [str(i) for i in range(len(meshes))]
 
     with tqdm(desc="volumesh", total=len(meshes)) as prog:
         for i, mesh in enumerate(meshes):
@@ -52,9 +52,9 @@ def create_volumesh(meshes: [o3d.geometry.TriangleMesh],
 
             if texture_size is not None and texture is not None:
                 h, w = texture.shape[:2]
-
-                if h > texture_size or w > texture_size:
-                    texture = cv2.resize(texture, (0, 0), fx=texture_size / w, fy=texture_size / w)
+                if w > texture_size:
+                    size = (texture_size, max(1, round(h * texture_size / w)))
+                    texture = np.asarray(Image.fromarray(texture).resize(size, Image.Resampling.BILINEAR))
 
             sequence.append_mesh(points, triangles, colors, normals, vertex_uvs, texture,
                                  name=name, compressed=compressed,

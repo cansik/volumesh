@@ -1,9 +1,10 @@
 import base64
 import glob
 import os
+from io import BytesIO
 
-import cv2
 import numpy as np
+from PIL import Image
 
 
 def get_files_in_path(path: str, extensions: [str] = ["*.*"]):
@@ -16,16 +17,13 @@ def get_meshes_in_path(path: str, format: str = "*.obj") -> [str]:
 
 
 def create_data_uri(image: np.ndarray, image_format: str = "PNG", jpeg_quality: int = 75):
-    # converts numpy image to data URI
-    encode_param = []
-
+    image_format = image_format.upper()
+    texture = Image.fromarray(image)
+    buffer = BytesIO()
     if image_format == "JPEG":
-        encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), jpeg_quality]
+        texture.convert("RGB").save(buffer, format="JPEG", quality=jpeg_quality)
+    else:
+        texture.save(buffer, format=image_format)
 
-    encode_format = ".jpg" if image_format == "JPEG" else ".png"
-
-    rgb_texture = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-
-    _, encoded_image = cv2.imencode(encode_format, rgb_texture, encode_param)
-    data64 = base64.b64encode(encoded_image)
-    return u'data:image/' + image_format.lower() + ';base64,' + data64.decode('utf-8')
+    data64 = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/{image_format.lower()};base64,{data64}"

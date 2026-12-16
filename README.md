@@ -7,6 +7,8 @@ Utility for creating volumetric mesh container files in glTF format.
 
 ## Installation
 
+Requires Python 3.12 or newer.
+
 ```
 pip install volumesh
 ```
@@ -75,6 +77,10 @@ options:
                         Limit texture size to the specified width.
   --load-safe           Load meshes slow but save.
 ```
+
+## Development
+
+Run `uv sync --locked` to set up Python 3.13, `make test` to run the tests and `make autoformat` to apply Ruff.
 
 ## Credits
 

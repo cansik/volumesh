@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volumesh"
+version = "1.5.1"
+description = "Utility for creating volumetric mesh container files in glTF format."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Florian Bruggisser", email = "github@broox.ch" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2",
+    "open3d~=0.19",
+    "Pillow>=9.1",
+    "pygltflib~=1.16.5",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+draco = ["DracoPy~=1.5.0"]
+all = ["volumesh[draco]"]
+
+[project.urls]
+Homepage = "https://github.com/cansik/volumesh"
+Repository = "https://github.com/cansik/volumesh.git"
+
+[project.scripts]
+volumesh = "volumesh.__main__:main"
+
+[dependency-groups]
+dev = [{ include-group = "lint" }]
+lint = ["ruff>=0.17.7"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.setuptools.packages.find]
+include = ["volumesh", "volumesh.*"]

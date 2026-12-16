@@ -9,12 +9,11 @@ DRACO_EXTENSION = "KHR_draco_mesh_compression"
 
 
 class GLTFMeshSequence:
-    def __init__(self, scene_name: str = "scene", node_name: str = "sequence",
-                 animate: bool = False, frame_rate: int = 24):
+    def __init__(
+        self, scene_name: str = "scene", node_name: str = "sequence", animate: bool = False, frame_rate: int = 24
+    ):
         self.sequence_node = pygltflib.Node(name=node_name)
-        self.sequence_node.extras.update({
-            "frameRate": frame_rate
-        })
+        self.sequence_node.extras.update({"frameRate": frame_rate})
 
         self.frame_rate = frame_rate
         self.animate = animate
@@ -24,7 +23,7 @@ class GLTFMeshSequence:
             scene=0,
             scenes=[pygltflib.Scene(name=scene_name, nodes=[0])],
             nodes=[self.sequence_node],
-            buffers=[self.buffer]
+            buffers=[self.buffer],
         )
 
         self.animation = pygltflib.Animation(name="volumesh")
@@ -40,17 +39,19 @@ class GLTFMeshSequence:
 
         return self.gltf
 
-    def append_mesh(self,
-                    points: np.array,
-                    triangles: np.array,
-                    colors: Optional[np.ndarray] = None,
-                    normals: Optional[np.ndarray] = None,
-                    vertex_uvs: Optional[np.ndarray] = None,
-                    texture: Optional[np.ndarray] = None,
-                    name: str = None,
-                    compressed: bool = False,
-                    jpeg_textures: bool = False,
-                    jpeg_quality: int = 75):
+    def append_mesh(
+        self,
+        points: np.array,
+        triangles: np.array,
+        colors: Optional[np.ndarray] = None,
+        normals: Optional[np.ndarray] = None,
+        vertex_uvs: Optional[np.ndarray] = None,
+        texture: Optional[np.ndarray] = None,
+        name: str = None,
+        compressed: bool = False,
+        jpeg_textures: bool = False,
+        jpeg_quality: int = 75,
+    ):
         """
         Adds a mesh to the GLTF Sequence.
         :param points: Float32 Numpy Array (n, 3)
@@ -86,19 +87,14 @@ class GLTFMeshSequence:
         accessor_indices_index = len(self.gltf.accessors)
         accessor_position_index = accessor_indices_index + 1
 
-        attributes = pygltflib.Attributes(
-            POSITION=accessor_position_index
-        )
+        attributes = pygltflib.Attributes(POSITION=accessor_position_index)
 
         primitive = pygltflib.Primitive(attributes=attributes, indices=accessor_indices_index)
         mesh = pygltflib.Mesh(primitives=[primitive])
         self.gltf.meshes.append(mesh)
 
         # add material
-        pbr_material = pygltflib.PbrMetallicRoughness(
-            roughnessFactor=0.9,
-            metallicFactor=0.1
-        )
+        pbr_material = pygltflib.PbrMetallicRoughness(roughnessFactor=0.9, metallicFactor=0.1)
 
         material_id = len(self.gltf.materials)
         self.gltf.materials.append(pygltflib.Material(pbrMetallicRoughness=pbr_material))
@@ -115,14 +111,16 @@ class GLTFMeshSequence:
                 self.gltf.extensionsRequired.append(DRACO_EXTENSION)
 
             # add extension information
-            primitive.extensions.update({
-                DRACO_EXTENSION: {
-                    "bufferView": len(self.gltf.bufferViews),
-                    "attributes": {
-                        "POSITION": 0,
+            primitive.extensions.update(
+                {
+                    DRACO_EXTENSION: {
+                        "bufferView": len(self.gltf.bufferViews),
+                        "attributes": {
+                            "POSITION": 0,
+                        },
                     }
                 }
-            })
+            )
 
             self._add_data_compressed(points, triangles)
         else:
@@ -187,9 +185,7 @@ class GLTFMeshSequence:
         )
         self.data += triangles_binary_blob
 
-    def _add_vector_data(self, array: np.ndarray,
-                         component_type: int = pygltflib.FLOAT,
-                         type: int = pygltflib.VEC3):
+    def _add_vector_data(self, array: np.ndarray, component_type: int = pygltflib.FLOAT, type: int = pygltflib.VEC3):
         array_blob = array.tobytes()
         self.gltf.accessors.append(
             pygltflib.Accessor(
@@ -224,8 +220,9 @@ class GLTFMeshSequence:
         if len(encoded_points) == 0 and len(encoded_triangles) == 0:
             return
 
-        result = DracoPy.encode(encoded_points, compression_level=10,
-                                faces=encoded_triangles, colors=None, tex_coord=None)
+        result = DracoPy.encode(
+            encoded_points, compression_level=10, faces=encoded_triangles, colors=None, tex_coord=None
+        )
 
         encoded_blob = bytearray(result)
 
@@ -283,11 +280,14 @@ class GLTFMeshSequence:
         frame_end = frame_ms * (frame_id + 1) / 1000.0
 
         # create animation data for times (SCALAR) and scale (VEC3)
-        animation_data = np.array([
-            [0.0, 0.0, 0.0, 0.0],
-            [frame_start, 1.0, 1.0, 1.0],
-            [frame_end, 0.0, 0.0, 0.0],
-        ], dtype="float32")
+        animation_data = np.array(
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [frame_start, 1.0, 1.0, 1.0],
+                [frame_end, 0.0, 0.0, 0.0],
+            ],
+            dtype="float32",
+        )
 
         time_key_points = animation_data[:, 0]
         scale_key_points = animation_data[:, 1:]
@@ -319,18 +319,12 @@ class GLTFMeshSequence:
                 type=pygltflib.VEC3,
                 max=scale_key_points.max(axis=0).tolist(),
                 min=scale_key_points.min(axis=0).tolist(),
-                byteOffset=len(times_blob)
+                byteOffset=len(times_blob),
             )
         )
 
         # add blob
-        self.gltf.bufferViews.append(
-            pygltflib.BufferView(
-                buffer=0,
-                byteOffset=len(self.data),
-                byteLength=len(blob)
-            )
-        )
+        self.gltf.bufferViews.append(pygltflib.BufferView(buffer=0, byteOffset=len(self.data), byteLength=len(blob)))
 
         self.data += blob
 
@@ -338,18 +332,12 @@ class GLTFMeshSequence:
         sampler_index = len(self.animation.samplers)
         self.animation.samplers.append(
             pygltflib.AnimationSampler(
-                input=times_accessor_index,
-                output=scales_accessor_index,
-                interpolation=pygltflib.ANIM_STEP
+                input=times_accessor_index, output=scales_accessor_index, interpolation=pygltflib.ANIM_STEP
             )
         )
 
         self.animation.channels.append(
             pygltflib.AnimationChannel(
-                sampler=sampler_index,
-                target=pygltflib.AnimationChannelTarget(
-                    node=node_index,
-                    path="scale"
-                )
+                sampler=sampler_index, target=pygltflib.AnimationChannelTarget(node=node_index, path="scale")
             )
         )

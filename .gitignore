@@ -8,3 +8,5 @@ demo
 dist
 build
 .DS_Store
+
+.ruff_cache/

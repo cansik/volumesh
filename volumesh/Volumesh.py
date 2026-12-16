@@ -14,15 +14,16 @@ class BinaryLengthOverflowException(Exception):
     pass
 
 
-def create_volumesh(meshes: [o3d.geometry.TriangleMesh],
-                    names: [str] = None,
-                    compressed: bool = False,
-                    jpeg_textures: bool = False,
-                    jpeg_quality: int = 95,
-                    texture_size: Optional[int] = None,
-                    animate: bool = False,
-                    frame_rate: int = 24
-                    ) -> pygltflib.GLTF2:
+def create_volumesh(
+    meshes: [o3d.geometry.TriangleMesh],
+    names: [str] = None,
+    compressed: bool = False,
+    jpeg_textures: bool = False,
+    jpeg_quality: int = 95,
+    texture_size: Optional[int] = None,
+    animate: bool = False,
+    frame_rate: int = 24,
+) -> pygltflib.GLTF2:
     sequence = GLTFMeshSequence(animate=animate, frame_rate=frame_rate)
 
     if names is None:
@@ -56,9 +57,18 @@ def create_volumesh(meshes: [o3d.geometry.TriangleMesh],
                     size = (texture_size, max(1, round(h * texture_size / w)))
                     texture = np.asarray(Image.fromarray(texture).resize(size, Image.Resampling.BILINEAR))
 
-            sequence.append_mesh(points, triangles, colors, normals, vertex_uvs, texture,
-                                 name=name, compressed=compressed,
-                                 jpeg_textures=jpeg_textures, jpeg_quality=jpeg_quality)
+            sequence.append_mesh(
+                points,
+                triangles,
+                colors,
+                normals,
+                vertex_uvs,
+                texture,
+                name=name,
+                compressed=compressed,
+                jpeg_textures=jpeg_textures,
+                jpeg_quality=jpeg_quality,
+            )
             prog.update()
 
     if len(sequence.data) >= pow(2, 32) - 1:

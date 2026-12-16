@@ -59,8 +59,9 @@ class _PointCloudTransmissionFormat:
         return pointcloud
 
 
-def _load_mesh_data(file: str, post_processing: bool = False,
-                    process_mesh: ProcessMeshMethod = None) -> _MeshTransmissionFormat:
+def _load_mesh_data(
+    file: str, post_processing: bool = False, process_mesh: ProcessMeshMethod = None
+) -> _MeshTransmissionFormat:
     mesh: o3d.geometry.TriangleMesh = o3d.io.read_triangle_mesh(file, enable_post_processing=post_processing)
     if process_mesh is not None:
         mesh = process_mesh(mesh)
@@ -76,8 +77,9 @@ def load_geometries(files: [str]) -> [o3d.geometry.TriangleMesh]:
     return [mesh.create_mesh() for mesh in meshes]
 
 
-def load_meshes_fast(files: [str], post_processing: bool = False,
-                     process_mesh: ProcessMeshMethod = None) -> [o3d.geometry.TriangleMesh]:
+def load_meshes_fast(
+    files: [str], post_processing: bool = False, process_mesh: ProcessMeshMethod = None
+) -> [o3d.geometry.TriangleMesh]:
     meshes = []
     ctx = multiprocessing.get_context("spawn") if platform.system() == "Linux" else multiprocessing
     with ctx.Pool(processes=min(multiprocessing.cpu_count(), len(files))) as pool:
@@ -87,8 +89,9 @@ def load_meshes_fast(files: [str], post_processing: bool = False,
     return [mesh.create_mesh() for mesh in meshes]
 
 
-def load_meshes_safe(files: [str], post_processing: bool = False,
-                     process_mesh: ProcessMeshMethod = None) -> [o3d.geometry.TriangleMesh]:
+def load_meshes_safe(
+    files: [str], post_processing: bool = False, process_mesh: ProcessMeshMethod = None
+) -> [o3d.geometry.TriangleMesh]:
     meshes = []
     with ThreadPool(processes=min(multiprocessing.cpu_count(), len(files))) as pool:
         method = partial(o3d.io.read_triangle_mesh, enable_post_processing=post_processing)

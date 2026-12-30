@@ -19,7 +19,7 @@ autoformat:
 	uv run --frozen --only-group lint ruff format . && uv run --frozen --only-group lint ruff check --fix .
 
 test:
-	uv run --locked python -m unittest discover -s test
+	uv run --locked --extra draco python -m unittest discover -s test
 
 # Deployment
 build:

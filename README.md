@@ -14,7 +14,7 @@ pip install volumesh
 ```
 
 ### Draco Compression
-To install the [Google Draco](https://google.github.io/draco/) compression, the [DracoPy](https://github.com/seung-lab/DracoPy) library is required. As it is still under development, we only include it when the [extra](https://packaging.python.org/en/latest/tutorials/installing-packages/#installing-setuptools-extras) `draco` is specified.
+Draco compression is optional. Install the extra to write compressed GLBs.
 
 ```
 pip install "volumesh[draco]"
@@ -28,21 +28,14 @@ To convert a sequence of OBJ files into a volumesh container use the following c
 volumesh ./data test.glb
 ```
 
-First specify the folder where the OBJs are located (`data`) and then the output file (`test.glb`). Use the `--compressed` flag if you have `draco` extras installed and want to compress the container.
-The following information is stored in the mesh, if available::
+Add `--compressed` to compress each mesh with Draco. Viewers must support
+[`KHR_draco_mesh_compression`](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_draco_mesh_compression).
+Positions, normals and UVs are quantized. Vertex colors are retained and textures still use PNG or JPEG.
 
-* vertices
-* triangle indices
-* normals
-* vertex-uvs
-* textures (png / jpeg)
-
-### Limitations
-When Draco compression is enabled, only **vertex** and **triangle** information is stored in the mesh. This is due to the fact that [DracoPy](https://github.com/seung-lab/DracoPy) only supports these two primitives. At the moment we recommend not to use the internal compression, but to convert the sequence to a glb file and convert it later with the [gltf-pipeline](https://github.com/CesiumGS/gltf-pipeline). This gives a much better compression and still contains all the information:
-
-```
-gltf-pipeline -i .\sequence.glb -o .\sequence-draco.glb -d
-```
+In Python, pass `compressed=True` to `create_volumesh` or `GLTFMeshSequence.append_mesh`.
+For skinned meshes, pass `joints` and `weights` as matching `(N, 4)` arrays.
+The exporter preserves vertex order for these meshes. To attach geometry to your own glTF skin and materials,
+use `sequence.add_primitive(triangles, attributes, compressed=True)` with a dictionary of glTF vertex attributes.
 
 ### Animation
 To use the GLTF animation system to render the meshes in a sequence, it is possible to specify the frame rate (default `24`) and set the animation flag. Volumesh will add an animation track that will fade the objects in and out using the GLTF animation tools.

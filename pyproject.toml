@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "volumesh"
-version = "1.5.1"
+version = "1.6.0"
 description = "Utility for creating volumetric mesh container files in glTF format."
 readme = "README.md"
 license = "MIT"
@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-draco = ["DracoPy~=1.5.0"]
+draco = ["DracoPy~=2.2.0"]
 all = ["volumesh[draco]"]
 
 [project.urls]

@@ -46,7 +46,19 @@ def create_volumesh(
 
             # convert triangle_uvs into vertex_uvs
             triangle_uvs = np.float32(np.asarray(mesh.triangle_uvs))
-            vertex_uvs = _calculate_vertex_uvs(triangles, triangle_uvs) if len(triangle_uvs) > 0 else None
+            vertex_uvs = None
+            if len(triangle_uvs):
+                # A UV seam needs a distinct vertex for each (vertex, UV) pair.
+                corners = np.column_stack((triangles.ravel(), triangle_uvs))
+                unique, indices = np.unique(corners, axis=0, return_inverse=True)
+                triangles = indices.reshape(-1, 3).astype(np.uint32)
+                vertex_uvs = unique[:, 1:].astype(np.float32)
+                source = unique[:, 0].astype(np.intp)
+                points = points[source]
+                if len(colors):
+                    colors = colors[source]
+                if len(normals):
+                    normals = normals[source]
 
             textures = [np.asarray(tex) for tex in mesh.textures if not tex.is_empty()]
             texture = textures[0] if len(textures) > 0 else None
@@ -76,12 +88,3 @@ def create_volumesh(
 
     gltf = sequence.pack()
     return gltf
-
-
-def _calculate_vertex_uvs(triangles: np.ndarray, triangle_uvs: np.ndarray) -> np.ndarray:
-    # zip triangles & triangle uvs, create a set and sort
-    flat_triangle_indices = triangles.flatten()
-    flat_triangle_indices = flat_triangle_indices.reshape(*flat_triangle_indices.shape, 1)
-    zipped_triangles = np.concatenate((flat_triangle_indices, triangle_uvs), axis=1)
-    vertex_uvs = np.float32(np.unique(zipped_triangles, axis=0))
-    return vertex_uvs[:, 1:]
